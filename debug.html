@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Education Platform — HTML + JavaScript</title>
+  <style>
+    :root{--card:#fff;--muted:#6b7280;--accent:#2563eb}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f3f4f6; margin:0; padding:24px}
+    .container{max-width:1000px;margin:0 auto}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.06);}
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:16px}
+    select,input,button{font:inherit}
+    .button{background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .muted{color:var(--muted)}
+    .subject-btn{padding:8px 10px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;cursor:pointer}
+    .subject-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .lesson{border:1px solid #e6eef8;padding:10px;border-radius:8px;margin-bottom:8px}
+    .controls{display:flex;gap:8px;margin-top:8px}
+    .audiobox{display:flex;align-items:center;gap:12px}
+    textarea{width:100%;min-height:80px}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+    .tag{background:#eef2ff;color:#3730a3;padding:4px 8px;border-radius:999px;font-size:12px}
+    @media (max-width:820px){.grid{grid-template-columns:1fr}}  
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AI Education Platform — HTML + JavaScript</h1>
+      <div class="muted">Voice-driven lessons • Audiobooks • Age-tailored</div>
+    </header>
+
+    <div class="grid">
+      <aside class="card">
+        <div>
+          <label class="muted">Select age group</label>
+          <select id="age" style="width:100%;padding:8px;margin-top:6px;border-radius:8px;border:1px solid #e5e7eb">
+            <option value="6-9">6–9 years</option>
+            <option value="10-13">10–13 years</option>
+            <option value="14-17">14–17 years</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="muted">Subjects</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button data-subject="Maths" class="subject-btn active">Maths</button>
+            <button data-subject="Science" class="subject-btn">Science</button>
+            <button data-subject="SST" class="subject-btn">SST</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="muted">Voice Controls</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="start-listen" class="button">Start Listening</button>
+            <button id="stop-listen" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff">Stop</button>
+          </div>
+          <div style="margin-top:8px" class="muted">Try commands like: <em>"teach me maths"</em>, <em>"play audiobook"</em>, <em>"pause"</em>, <em>"explain fractions"</em>.</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="muted">AI voice</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="speak-sample" style="padding:8px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff">Say Sample</button>
+            <button id="use-backend" class="subject-btn" style="padding:8px 12px">Use AI Backend</button>
+          </div>
+          <div style="margin-top:8px" class="muted">Toggle backend to have UI call your server at <code>/api/ai</code>. Otherwise built-in explainers are used.</div>
+        </div>
+
+      </aside>
+
+      <main>
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="margin:0">Lessons <span id="current-subject" class="tag">Maths</span></h2>
+            <div class="muted">Age: <strong id="current-age">6-9</strong></div>
+          </div>
+
+          <div id="lessons" style="margin-top:12px"></div>
+
+          <div style="margin-top:12px">
+            <h3 style="margin:0 0 8px 0">AI / Voice Coach</h3>
+            <div style="display:flex;gap:8px">
+              <input id="ai-input" placeholder="Type a question or command (e.g. Explain fractions)" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e5e7eb" />
+              <button id="ai-ask" class="button">Ask</button>
+            </div>
+            <div style="margin-top:8px">
+              <textarea id="ai-output" readonly placeholder="AI answer will appear here (and be spoken)."></textarea>
+            </div>
+          </div>
+
+        </section>
+
+        <section class="card" style="margin-top:12px">
+          <h3 style="margin:0 0 8px 0">Audiobooks</h3>
+          <div id="audiobook-list"></div>
+          <div class="controls" style="margin-top:10px">
+            <button id="prev-audio" class="subject-btn">Prev</button>
+            <button id="play-audio" class="button">Play</button>
+            <button id="pause-audio" class="subject-btn">Pause</button>
+            <button id="next-audio" class="subject-btn">Next</button>
+          </div>
+          <div id="audiobook-now" style="margin-top:8px" class="muted">No audiobook playing.</div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="muted">Local demo: Replace sample audio file URLs and implement a server endpoint at <code>/api/ai</code> to connect to a real AI (OpenAI or other). This single-file app uses SpeechRecognition and SpeechSynthesis — works best in Chrome.</footer>
+  </div>
+
+  <script>
+    // ======= Sample content dataset =======
+    const CONTENT = {
+      "6-9": {
+        Maths: {
+          lessons: [
+            { id:1, title: 'Counting and Number Basics', text: 'Counting 1 to 100 with fun pictures and objects. Try counting toys around you.' },
+          ],
+          audiobooks: [ { id:'m1', title:'Numbers Adventure (sample)', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' } ]
+        },
+        Science: {
+          lessons: [ { id:1, title:'Plants Around Us', text: 'Parts of a plant: root, stem, leaves. Each has a job.' } ],
+          audiobooks: [ { id:'s1', title:'Tiny Explorers: Plants (sample)', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' } ]
+        },
+        SST: {
+          lessons: [ { id:1, title:'My Neighbourhood', text: 'Learn about helpers in the community and directions: left, right.' } ],
+          audiobooks:[ { id:'g1', title:'Neighborhood Stories (sample)', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' } ]
+        }
+      },
+      "10-13": {
+        Maths:{ lessons:[{id:1,title:'Fractions Basics', text:'Understanding parts of a whole, like 1/2, 1/3.'}], audiobooks:[{id:'m2',title:'Fractions & Fun', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3'}] },
+        Science:{ lessons:[{id:1,title:'Ecosystems', text:'How organisms interact in an environment.'}], audiobooks:[{id:'s2',title:'Junior Scientist', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3'}] },
+        SST:{ lessons:[{id:1,title:'Our History', text:'Introduction to important local history.'}], audiobooks:[{id:'g2',title:'Stories of the Past', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3'}] }
+      },
+      "14-17": {
+        Maths:{ lessons:[{id:1,title:'Basic Algebra', text:'Variables, expressions and solving simple equations.'}], audiobooks:[{id:'m3',title:'Algebra Foundations', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3'}] },
+        Science:{ lessons:[{id:1,title:'Cell Biology', text:'Cell structure and functions.'}], audiobooks:[{id:'s3',title:'Cells: The Tiny Factories', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3'}] },
+        SST:{ lessons:[{id:1,title:'Civics and Governance', text:'How governments work and your role as a citizen.'}], audiobooks:[{id:'g3',title:'Democracy Explained', src:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3'}] }
+      }
+    };
+
+    // ======= State =======
+    let state = { age: '6-9', subject: 'Maths', currentAudioIndex: 0, useBackend: false };
+    let audioEl = new Audio();
+    let recognition = null;
+
+    // ======= DOM refs =======
+    const ageSel = document.getElementById('age');
+    const subjectBtns = document.querySelectorAll('.subject-btn');
+    const lessonsDiv = document.getElementById('lessons');
+    const aiInput = document.getElementById('ai-input');
+    const aiAsk = document.getElementById('ai-ask');
+    const aiOutput = document.getElementById('ai-output');
+    const currentSubjectTag = document.getElementById('current-subject');
+    const currentAgeTag = document.getElementById('current-age');
+    const audiobookList = document.getElementById('audiobook-list');
+    const playBtn = document.getElementById('play-audio');
+    const pauseBtn = document.getElementById('pause-audio');
+    const prevBtn = document.getElementById('prev-audio');
+    const nextBtn = document.getElementById('next-audio');
+    const audiobookNow = document.getElementById('audiobook-now');
+    const startListen = document.getElementById('start-listen');
+    const stopListen = document.getElementById('stop-listen');
+    const speakSample = document.getElementById('speak-sample');
+    const useBackendBtn = document.getElementById('use-backend');
+
+    // ======= Helpers =======
+    function renderLessons(){
+      const lessons = CONTENT[state.age][state.subject].lessons;
+      lessonsDiv.innerHTML = '';
+      lessons.forEach(l=>{
+        const div = document.createElement('div'); div.className='lesson';
+        div.innerHTML = `<strong>${l.title}</strong><p class='muted' style='margin:6px 0'>${l.text}</p>`;
+        const readBtn = document.createElement('button'); readBtn.textContent='Read Aloud'; readBtn.className='subject-btn'; readBtn.onclick=()=>speak((l.title)+". " + l.text);
+        const explainBtn = document.createElement('button'); explainBtn.textContent='AI Explain'; explainBtn.className='button'; explainBtn.style.marginLeft='8px'; explainBtn.onclick=()=>askAI(`Explain this lesson: ${l.title} — ${l.text}`);
+        const controls = document.createElement('div'); controls.style.marginTop='8px'; controls.appendChild(readBtn); controls.appendChild(explainBtn);
+        div.appendChild(controls);
+        lessonsDiv.appendChild(div);
+      })
+    }
+
+    function renderAudiobooks(){
+      const list = CONTENT[state.age][state.subject].audiobooks;
+      audiobookList.innerHTML = list.map((b, i)=>`<div style='padding:8px;border-radius:8px;border:1px solid #eaeef8;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center'><div><strong>${b.title}</strong><div class='muted' style='font-size:13px'>${b.src}</div></div><div><button class='subject-btn' data-index='${i}'>Play</button></div></div>`).join('');
+      audiobookList.querySelectorAll('button[data-index]').forEach(btn=>{ btn.addEventListener('click',()=>{ state.currentAudioIndex = Number(btn.dataset.index); playAudio(); }) });
+    }
+
+    function speak(text){
+      if (!('speechSynthesis' in window)) return alert('SpeechSynthesis not supported');
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95; u.pitch = 1.0; u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+
+    // Simple local "AI" explanation generator (fallback)
+    function localExplain(age, subject, prompt){
+      // Keep it short and age-appropriate
+      if(subject==='Maths'){
+        if(age==='6-9') return 'Maths is about numbers and fun. For example, addition means putting groups together. If you have 2 apples and 3 apples, you have 5 apples in total.';
+        if(age==='10-13') return 'Fractions show parts of a whole. For example, 1/2 means one of two equal parts. Try dividing a pizza into two slices.';
+        return 'Algebra uses symbols like x to stand for numbers. Solving 2x+3=7 means find x such that the equation is true.';
+      }
+      if(subject==='Science'){
+        if(age==='6-9') return 'Science is exploring nature. Plants need water, light and soil to grow. Try planting a seed and watch it sprout.';
+        if(age==='10-13') return 'Ecosystems include animals and plants interacting. When one species changes, others can be affected.';
+        return 'Cells are the basic units of life. Each cell has parts like the nucleus that control it.';
+      }
+      if(subject==='SST'){
+        if(age==='6-9') return 'SST teaches about people and places. Helpers like teachers and doctors make the community work.';
+        if(age==='10-13') return 'History helps us learn from the past and understand how communities grew.';
+        return 'Civics explains how governments make rules and why voting and laws matter.';
+      }
+      return 'I can explain that further!';
+    }
+
+    // ======= AI ask (calls backend if enabled; otherwise localExplain) =======
+    async function askAI(text){
+      aiOutput.value = 'Thinking...';
+      try{
+        if(state.useBackend){
+          // call server-side AI endpoint. You must implement /api/ai
+          const resp = await fetch('/api/ai', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ageGroup: state.age, subject: state.subject, question: text }) });
+          const j = await resp.json();
+          const reply = j.reply || j.output || JSON.stringify(j);
+          aiOutput.value = reply;
+          speak(reply);
+        } else {
+          const reply = localExplain(state.age, state.subject, text);
+          aiOutput.value = reply;
+          speak(reply);
+        }
+      }catch(err){
+        console.error(err); aiOutput.value = 'Error contacting AI backend. Using local explain.'; const r = localExplain(state.age,state.subject,text); aiOutput.value += 
+
+' + r; speak(r)'
+      }
+    }
+
+    // ======= Audio controls =======
+    function playAudio(){
+      const list = CONTENT[state.age][state.subject].audiobooks;
+      if(!list || list.length===0) return alert('No audiobooks');
+      const book = list[state.currentAudioIndex];
+      audioEl.src = book.src; audioEl.play(); audiobookNow.textContent = 'Playing: ' + book.title;
+    }
+    function pauseAudio(){ audioEl.pause(); audiobookNow.textContent = 'Paused.' }
+    function prevAudio(){ const list = CONTENT[state.age][state.subject].audiobooks; if(!list) return; state.currentAudioIndex = (state.currentAudioIndex-1+list.length)%list.length; playAudio(); }
+    function nextAudio(){ const list = CONTENT[state.age][state.subject].audiobooks; if(!list) return; state.currentAudioIndex = (state.currentAudioIndex+1)%list.length; playAudio(); }
+
+    // ======= Voice recognition handling =======
+    function setupRecognition(){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(!SR) { startListen.disabled=true; stopListen.disabled=true; startListen.textContent='Listening not supported'; return }
+      recognition = new SR(); recognition.lang='en-US'; recognition.interimResults=false; recognition.continuous=false;
+      recognition.onresult = (ev)=>{ const t = ev.results[0][0].transcript.trim(); handleVoiceCommand(t.toLowerCase()); }
+      recognition.onerror = (e)=>{ console.warn('Speech error', e); }
+      recognition.onend = ()=>{ /* automatic stop */ }
+    }
+
+    function handleVoiceCommand(command){
+      console.log('Voice command:', command);
+      // teaching requests
+      if(command.includes('teach') || command.includes('explain') || command.includes('teach me')){
+        // try detect subject in command
+        const subj = ['math','science','history','sst','social'][0];
+        // simple detection
+        const detected = ['math','science','history','sst','algebra','fraction'].find(w=>command.includes(w));
+        if(detected){ if(detected.includes('math') || detected.includes('algebra') || detected.includes('fraction')) setSubjectUI('Maths');
+                       else if(detected.includes('science')) setSubjectUI('Science');
+                       else setSubjectUI('SST'); }
+        askAI(command); return;
+      }
+      if(command.includes('play audiobook') || command.includes('play book') || command.includes('play audio') || command.includes('play')){ playAudio(); return }
+      if(command.includes('pause') || command.includes('stop')){ pauseAudio(); return }
+      if(command.includes('next')){ nextAudio(); return }
+      if(command.includes('previous') || command.includes('prev') || command.includes('back')){ prevAudio(); return }
+
+      // fallback: treat as question
+      askAI(command);
+    }
+
+    // ======= UI wiring =======
+    function setSubjectUI(sub){ state.subject=sub; document.querySelectorAll('.subject-btn').forEach(b=>b.classList.toggle('active', b.dataset.subject===sub)); currentSubjectTag.textContent=sub; renderLessons(); renderAudiobooks(); }
+    function setAgeUI(a){ state.age=a; currentAgeTag.textContent=a; renderLessons(); renderAudiobooks(); }
+
+    // attach events
+    ageSel.addEventListener('change', e=> setAgeUI(e.target.value));
+    subjectBtns.forEach(b=> b.addEventListener('click', ()=> setSubjectUI(b.dataset.subject)));
+    aiAsk.addEventListener('click', ()=>{ const t = aiInput.value.trim(); if(!t) return alert('Type a question'); askAI(t); });
+    playBtn.addEventListener('click', playAudio); pauseBtn.addEventListener('click', pauseAudio); prevBtn.addEventListener('click', prevAudio); nextBtn.addEventListener('click', nextAudio);
+    document.getElementById('speak-sample').addEventListener('click', ()=> speak('Hello! I am your learning assistant. Ask me to teach you something.'));
+    document.getElementById('use-backend').addEventListener('click', ()=>{ state.useBackend = !state.useBackend; useBackendBtn.textContent = state.useBackend ? 'Using AI Backend' : 'Use AI Backend'; useBackendBtn.classList.toggle('active', state.useBackend); });
+
+    startListen.addEventListener('click', ()=>{ if(!recognition) return alert('SpeechRecognition not supported'); recognition.start(); });
+    stopListen.addEventListener('click', ()=>{ if(!recognition) return; recognition.stop(); });
+
+    // init
+    function setSubject(sub){ document.querySelectorAll('.subject-btn').forEach(b=>b.classList.toggle('active', b.dataset.subject===sub)); }
+    function setAge(a){ ageSel.value=a; }
+    function setSubjectUIFromInit(){ setSubjectUI(state.subject); setAgeUI(state.age); }
+    setupRecognition(); setSubjectUIFromInit();
+
+    // Accessibility: Enter key on aiInput
+    aiInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ aiAsk.click(); } });
+
+  </script>
+</body>
+</html>
